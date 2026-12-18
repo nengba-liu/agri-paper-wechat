@@ -67,14 +67,19 @@
 
 ### 同一论文的农民版与科研版
 
-以下两组示例可对照阅读。公开展示版保留原创中文说明、插画和数据重绘，不附原论文 PDF 或论文原图。
+两篇论文各有农民版和科研版。农民版从米粒上的白斑、每亩多收的稻谷讲起，科研版逐一解释对照设计与统计结果。四版均已核对原文和补充材料，图表数据、计算口径与审核记录随文提供。
 
 | 主题 | 农民版 | 科研版 | 长图 |
 |---|---|---|---|
 | 水稻“热记忆”：亲代经历与下一代耐热表现 | [阅读正文](examples/rice-heat-memory/farmers/article.md) · [下载 HTML](examples/rice-heat-memory/farmers/preview.html) | [阅读正文](examples/rice-heat-memory/researchers/article.md) · [下载 HTML](examples/rice-heat-memory/researchers/preview.html) | [农民版](examples/rice-heat-memory/farmers/long-image/article-long.png) · [科研版](examples/rice-heat-memory/researchers/long-image/article-long.png) |
 | 油菜—水稻轮作：前茬管理与后茬栽插密度 | [阅读正文](examples/rice-rotation/farmers/article.md) · [下载 HTML](examples/rice-rotation/farmers/preview.html) | [阅读正文](examples/rice-rotation/researchers/article.md) · [下载 HTML](examples/rice-rotation/researchers/preview.html) | [农民版](examples/rice-rotation/farmers/long-image/article-long.png) · [科研版](examples/rice-rotation/researchers/long-image/article-long.png) |
 
-GitHub 文件页不会直接运行 HTML，下载后用浏览器打开。每份长图目录同时包含连续分段，可单独分享。
+**怎样核对文中的结论？**
+
+- 水稻“热记忆”篇区分了垩白粒比例和单粒垩白面积。两项基因表达倍数在正文与图示间存在疑点，推文只保留可核对的变化方向。查看[农民版审核](examples/rice-heat-memory/farmers/scientific-review.md)、[科研版审核](examples/rice-heat-memory/researchers/scientific-review.md)和[14 条证据](examples/rice-heat-memory/evidence.csv)。
+- 油稻轮作篇分开计算前茬管理与栽插密度的影响。以 2025 年为例，常规前茬下加密后平均亩产高约 23 公斤，差异未达显著水平。查看[农民版审核](examples/rice-rotation/farmers/scientific-review.md)、[科研版审核](examples/rice-rotation/researchers/scientific-review.md)和[20 条证据](examples/rice-rotation/evidence.csv)。
+
+下载 HTML 后可在浏览器中离线阅读。每份长图目录还提供按章节分段的图片。
 
 <table>
 <tr><th>全文概况图</th><th>轮作试验设计图</th></tr>
@@ -125,7 +130,7 @@ python -m pip install -r requirements.txt
 
 例如，再生稻与双季稻的全年产量差异，在田间试验中约为 −2%，按农户调查均值计算约为 −12%。[审核示例](examples/rice-ratooning/farmers/scientific-review.md)列出了两组证据和各自的分母。
 
-**脚本用法有变。** `build_article.py` 只生成校样和待填的审核记录。Agent 按[审核流程](references/scientific-review.md)核对资料并填写记录后，`review_article.py` 才会打包。证据表不完整、记录待核、存在未解决问题或成稿发生变化时，打包会停止。文件检查不能代替阅读论文和判断证据。历史示例可重建预览，重新交付时也要按新规范核查。
+`build_article.py` 生成校样和待填的审核记录。Agent 按[审核流程](references/scientific-review.md)阅读原文、核对补充材料并填写记录后，`review_article.py` 检查证据表、审核结论和文件版本。记录不全、仍有未解决问题或成稿发生变化时，打包会停止。
 
 ## 工作流程
 

@@ -3,7 +3,7 @@
   "warnings": [
     "Embedded image needs Xiumi import verification"
   ],
-  "images": 5,
+  "images": 6,
   "static_pass": true,
   "platform_verified": false,
   "theme": "hgy",
@@ -13,40 +13,69 @@
     "f02",
     "f04",
     "f06",
-    "overview"
+    "overview",
+    "varieties"
   ],
   "import_status": "candidate_embedded",
-  "visual_review": "not_run",
-  "scientific_review": "agent_required",
+  "visual_review": "浏览器在 375、430、1024 像素宽检查单文件预览与导入正文，6 张正文图均加载，无横向溢出。核看长图首尾与图文顺序，6 段按章拼接后与 860 × 12070 像素整图逐像素相符。未在秀米账户内导入。",
+  "scientific_review": "通过",
+  "delivery": "已审核",
+  "review_record": "scientific-review.md",
   "long_image": {
-    "backend": "pymupdf",
-    "width": 860,
-    "height": 15742,
-    "images": 5,
-    "full_image": "article-long.png",
+    "input": "preview.html",
+    "viewportWidth": 430,
+    "scale": 2,
+    "pixelWidth": 860,
+    "pixelHeight": 12070,
+    "images": 6,
+    "missingImages": 0,
+    "horizontalOverflow": false,
+    "textLength": 2332,
+    "fullImage": "article-long.png",
     "segments": [
       {
         "file": "article-part-01.png",
+        "cssTop": 0,
+        "cssHeight": 860,
         "top": 0,
-        "bottom": 4800
+        "bottom": 1720
       },
       {
         "file": "article-part-02.png",
-        "top": 4800,
-        "bottom": 9600
+        "cssTop": 860,
+        "cssHeight": 1099,
+        "top": 1720,
+        "bottom": 3918
       },
       {
         "file": "article-part-03.png",
-        "top": 9600,
-        "bottom": 14400
+        "cssTop": 1959,
+        "cssHeight": 1065,
+        "top": 3918,
+        "bottom": 6048
       },
       {
         "file": "article-part-04.png",
-        "top": 14400,
-        "bottom": 15742
+        "cssTop": 3024,
+        "cssHeight": 718,
+        "top": 6048,
+        "bottom": 7484
+      },
+      {
+        "file": "article-part-05.png",
+        "cssTop": 3742,
+        "cssHeight": 1456,
+        "top": 7484,
+        "bottom": 10396
+      },
+      {
+        "file": "article-part-06.png",
+        "cssTop": 5198,
+        "cssHeight": 837,
+        "top": 10396,
+        "bottom": 12070
       }
     ],
-    "layout_note": "Offline reflow; some CSS differs from the browser HTML.",
-    "platform_verified": false
+    "platformVerified": false
   }
 }

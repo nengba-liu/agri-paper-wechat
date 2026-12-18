@@ -1,36 +1,50 @@
 {
-  "backend": "pymupdf",
-  "width": 860,
-  "height": 19852,
+  "input": "preview.html",
+  "viewportWidth": 430,
+  "scale": 2,
+  "pixelWidth": 860,
+  "pixelHeight": 11178,
   "images": 5,
-  "full_image": "article-long.png",
+  "missingImages": 0,
+  "horizontalOverflow": false,
+  "textLength": 2633,
+  "fullImage": "article-long.png",
   "segments": [
     {
       "file": "article-part-01.png",
+      "cssTop": 0,
+      "cssHeight": 689,
       "top": 0,
-      "bottom": 4800
+      "bottom": 1378
     },
     {
       "file": "article-part-02.png",
-      "top": 4800,
-      "bottom": 9600
+      "cssTop": 689,
+      "cssHeight": 895,
+      "top": 1378,
+      "bottom": 3168
     },
     {
       "file": "article-part-03.png",
-      "top": 9600,
-      "bottom": 14400
+      "cssTop": 1584,
+      "cssHeight": 1442,
+      "top": 3168,
+      "bottom": 6052
     },
     {
       "file": "article-part-04.png",
-      "top": 14400,
-      "bottom": 19200
+      "cssTop": 3026,
+      "cssHeight": 1414,
+      "top": 6052,
+      "bottom": 8880
     },
     {
       "file": "article-part-05.png",
-      "top": 19200,
-      "bottom": 19852
+      "cssTop": 4440,
+      "cssHeight": 1149,
+      "top": 8880,
+      "bottom": 11178
     }
   ],
-  "layout_note": "Offline reflow; some CSS differs from the browser HTML.",
-  "platform_verified": false
+  "platformVerified": false
 }
