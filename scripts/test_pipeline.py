@@ -38,6 +38,21 @@ class PipelineTests(unittest.TestCase):
         self.review(out)
         (out/'正文.md').write_text('stale',encoding='utf8')
         with self.assertRaisesRegex(ValueError,'changed'):finalize(out)
+    def test_editorial_review_is_required(self):
+        self.with_evidence()
+        out=self.root/'editorial';build(self.write(),out)
+        blank=json.loads((out/FORM).read_text(encoding='utf8'))['checks']
+        for key in ('减少防御性写作','科学限定复核'):
+            self.assertEqual(blank[key],'')
+            for value in (None,'  ','通过','待审核'):
+                checks=dict.fromkeys(CHECKS,'测试用具体审校记录')
+                if value is None:
+                    del checks[key]
+                else:
+                    checks[key]=value
+                self.review(out,checks=checks)
+                with self.assertRaisesRegex(ValueError,key):finalize(out)
+                self.assertFalse(out.with_suffix('.zip').exists())
     def test_incomplete_evidence(self):
         for label in ['missing','待核','已删除']:
             if label!='missing':self.with_evidence(label)
@@ -60,6 +75,12 @@ class PipelineTests(unittest.TestCase):
                 finalize(out)
                 with zipfile.ZipFile(str(out)+'.zip') as z:
                     self.assertIsNone(z.testzip());self.assertTrue(any(n.endswith('/images/cover.png') for n in z.namelist()))
+                    report=json.loads(z.read(out.name+'/检查报告.json'))
+                    summary=z.read(out.name+'/科学性审核.md').decode('utf8')
+                    for key in ('减少防御性写作','科学限定复核'):
+                        self.assertEqual(report['editorial_review'][key],'测试记录 '+key)
+                        self.assertIn('测试记录 '+key,summary)
+                        self.assertNotIn('测试记录 '+key,content)
     def test_missing_image_rejected(self):
         (self.job/'cover.png').unlink()
         with self.assertRaises(FileNotFoundError):build(self.write(),self.root/'out')

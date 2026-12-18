@@ -4,7 +4,7 @@
 
 `agri-paper-wechat` 是面向农业科学传播的 Codex Skill：同一篇论文分别面向农民和农业科研人员组织内容，核对数据，制作中文图表、全文概况图与封面，最后输出 HTML、长图和素材包。
 
-它把“读论文—核证据—讲故事—做图—排版—检查”连接起来。**这是 Agent 工作流，不是把 PDF 拖进一个脚本就能离线完成写作的软件。**
+Agent 负责阅读、写作和审校，脚本负责排版、文件检查与打包。
 
 ![水稻热记忆示例封面](examples/rice-heat-memory/images/cover.png)
 
@@ -130,7 +130,11 @@ python -m pip install -r requirements.txt
 
 例如，再生稻与双季稻的全年产量差异，在田间试验中约为 −2%，按农户调查均值计算约为 −12%。[审核示例](examples/rice-ratooning/farmers/scientific-review.md)列出了两组证据和各自的分母。
 
+每版默认执行[减少防御性写作的审校流程](references/editorial-review.md)。初稿先删去重复提醒和自我辩护，排版后再对照证据，检查标题、图文和结尾有没有遗漏关键信息。例如，轮作篇直接说明“平均每亩多收约 23 公斤，差异未达显著水平”，读者可以同时判断增量和证据强度。
+
 `build_article.py` 生成校样和待填的审核记录。Agent 按[审核流程](references/scientific-review.md)阅读原文、核对补充材料并填写记录后，`review_article.py` 检查证据表、审核结论和文件版本。记录不全、仍有未解决问题或成稿发生变化时，打包会停止。
+
+新版审核表增加“减少防御性写作”和“科学限定复核”两项。Agent 逐版记录具体取舍及保留的条件，脚本检查两项是否填写。旧版校样重新交付时请重新构建并审校。
 
 ## 工作流程
 
@@ -140,10 +144,11 @@ flowchart LR
     B --> C[证据表与数据复算]
     C --> D[农民版 / 科研版]
     C --> E[中文图表 / 概况图 / 封面]
-    D --> F[主题排版与 HTML]
+    D --> J[初稿语言审校]
+    J --> F[主题排版与 HTML]
     E --> F
     F --> G[长图与分段校样]
-    G --> H{科学与视觉审核}
+    G --> H{科学审核、措辞复读与视觉检查}
     H -->|发现问题| C
     H -->|通过| I[审核记录与 ZIP]
 ```
@@ -201,7 +206,7 @@ python scripts/build_article.py examples/rice-heat-memory/farmers.json --out job
 │   └── render-report.json
 ├── evidence.csv
 ├── data/
-├── 科学审核记录.json     # 本次证据定位、核查结论及版本指纹
+├── 科学审核记录.json     # 本次证据定位、核查结论、语言审校及版本指纹
 ├── 科学性审核.md         # 通过后生成
 ├── 检查报告.json
 └── 导入说明.txt

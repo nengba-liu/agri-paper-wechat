@@ -11,8 +11,9 @@ from audit_html import audit
 FORM = '科学审核记录.json'
 REPORT = '检查报告.json'
 SUMMARY = '科学性审核.md'
+EDITORIAL = ('减少防御性写作', '科学限定复核')
 CHECKS = ('原文及更正', '补充材料及数据', '对照与统计范围', '数字复算及限制',
-          '差异与修订', '图表与图注', '各版成稿及长图')
+          '差异与修订', '图表与图注', '各版成稿及长图') + EDITORIAL
 FIELDS = ('claim_id,source_page,source_item,comparator,outcome,unit,population,year,'
           'estimate,uncertainty,n,statistical_test,recomputed,status,caveat').split(',')
 STATES = {'已核原文', '已复算', '示例已验算', '已删除'}
@@ -89,8 +90,14 @@ def finalize(root):
     require_text(form.get('source'))
     if form.get('supplement') not in ('已核对','已确认无补充材料'):
         raise ValueError('Supplement not verified')
+    checks = form.get('checks')
+    if not isinstance(checks, dict):
+        raise ValueError('Missing review checks')
     for k in CHECKS:
-        require_text(form['checks'].get(k))
+        try:
+            require_text(checks.get(k))
+        except ValueError as exc:
+            raise ValueError('缺少具体审校记录：'+k) from exc
     if form.get('unresolved')!=[] or form.get('decision')!='通过':
         raise ValueError('Open issues or no review decision')
     rows = evidence(root)
@@ -106,6 +113,7 @@ def finalize(root):
     for row in rows:
         summary.append('- {claim_id}　{outcome}（{status}）　{source_item}，{recomputed}。{caveat}'.format(**row))
     report.update(scientific_review='通过', review_record=FORM,
+                  editorial_review={k:checks[k] for k in EDITORIAL},
                   visual_review=form['checks']['各版成稿及长图'], delivery='已审核')
     # Include the final report in the fingerprint rather than the draft report.
     final_report = (json.dumps(report, ensure_ascii=False, indent=2)+'\n').encode()
