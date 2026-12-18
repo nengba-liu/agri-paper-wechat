@@ -6,6 +6,7 @@ MIT 许可证覆盖本仓库独立编写的程序、技能说明及通用文档�
 
 示例来自本工作流实际制作的农业科普稿，经整理用于展示：
 
+- [再生稻，稻桩上的第二次收获](examples/rice-ratooning/farmers/article.md)依据 [Yu et al., PNAS 123 (50), e2630328123 (2026)](https://doi.org/10.1073/pnas.2630328123) 撰写。封面与图 1 为 AI 辅助插画，图 2 至图 4 据论文整理，图 5 和测算器使用假设数据演示收支计算。
 - 水稻热记忆：Suriyasak et al., Scientific Reports 15, 14135 (2025), https://doi.org/10.1038/s41598-025-99146-x 。
 - 油菜—水稻轮作：Li et al., Field Crops Research 351 (2027), 110773, https://doi.org/10.1016/j.fcr.2026.110773 。
 

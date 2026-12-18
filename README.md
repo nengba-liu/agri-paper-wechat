@@ -21,7 +21,7 @@
 
 > 收割机驶过，稻穗被割下，田里只剩一行行稻桩。要找下一茬稻子的踪迹，得从稻桩的切口往下看。
 
-节选自本项目的原创示例《再生稻，稻桩上的第二次收获》。详见[农民版写作示例与成稿检查](references/audience-themes.md)。
+节选自本项目的原创示例[《再生稻，稻桩上的第二次收获》](examples/rice-ratooning/farmers/article.md)。详见[农民版写作示例与成稿检查](references/audience-themes.md)。
 
 默认同时生成两版，也可以只要其中一版。主题与读者类型分开设置：
 
@@ -43,7 +43,31 @@
 
 ## 效果示例
 
-以下均为实际生成后整理的公开展示版。保留原创中文说明、插画与数据重绘，未分发原论文 PDF 或论文原图；原图位置以查阅提示替代，图号保留以便追溯。
+### 再生稻，稻桩上的第二次收获
+
+[阅读农民版修订稿](examples/rice-ratooning/farmers/article.md) · [单文件 HTML](examples/rice-ratooning/farmers/preview.html) · [每亩收支测算器](examples/rice-ratooning/calculator.html) · [数据与出处](examples/rice-ratooning/evidence.csv)
+
+从稻桩上的一枚腋芽讲起，沿着农事历看第二茬怎样长成，再比较一季稻、双季稻和再生稻的全年收成与投入。文末用一亩田的假设算例说明，头季收入的变化怎样影响第二茬的保本产量。
+
+**同一篇文章，两种插画风格**　上排是公众号封面，下排是再生过程示意图。点击小图可查看高清原图。
+
+| 简约科学版 · 正文默认 | 原插画版 · 水彩植物图鉴 |
+|:---:|:---:|
+| [![简约科学版封面，稻桩茎节上的新芽](examples/rice-ratooning/previews/cover_minimal.jpg)](examples/rice-ratooning/images/cover_minimal.png) | [![原插画版封面，稻田中的稻桩与稻穗](examples/rice-ratooning/previews/cover_illustrated.jpg)](examples/rice-ratooning/images/cover_illustrated.png) |
+| [![简约科学版，头季成熟、稻桩发芽和再生季成熟](examples/rice-ratooning/previews/overview_minimal.jpg)](examples/rice-ratooning/images/overview_minimal.png) | [![原插画版，头季成熟、稻桩发芽和再生季成熟](examples/rice-ratooning/previews/overview_illustrated.jpg)](examples/rice-ratooning/images/overview_illustrated.png) |
+| [查看简约科学版全文长图](examples/rice-ratooning/farmers/long-image/article-long.png) | [查看原插画版全文长图](examples/rice-ratooning/farmers/long-image/article-illustrated.png) |
+
+**长图预览**　从左到右依次为导语、农时、产量、用工和收支。两版正文和数据相同，仅替换图 1 的插画。封面单独交付。
+
+[![再生稻农民版长图，按导语和四节正文分栏预览](examples/rice-ratooning/previews/article-sections.jpg)](examples/rice-ratooning/farmers/long-image/article-long.png)
+
+按段阅读　[稻桩上的腋芽](examples/rice-ratooning/farmers/long-image/article-part-01.png) · [留给第二茬的时间](examples/rice-ratooning/farmers/long-image/article-part-02.png) · [全年产量](examples/rice-ratooning/farmers/long-image/article-part-03.png) · [双抢用工](examples/rice-ratooning/farmers/long-image/article-part-04.png) · [一亩田的收支](examples/rice-ratooning/farmers/long-image/article-part-05.png)
+
+本篇依据 [Yu 等发表于 PNAS 的研究](https://doi.org/10.1073/pnas.2630328123)撰写。封面与概况图由 AI 辅助绘制。[绘图数据与代码](examples/rice-ratooning/data)和[两版插画提示词](examples/rice-ratooning/illustration-variants.json)随示例提供。HTML 和测算器下载后可在浏览器中离线打开。
+
+### 同一论文的农民版与科研版
+
+以下两组示例可对照阅读。公开展示版保留原创中文说明、插画和数据重绘，不附原论文 PDF 或论文原图。
 
 | 主题 | 农民版 | 科研版 | 长图 |
 |---|---|---|---|
@@ -119,6 +143,9 @@ flowchart LR
 
 ```bash
 # 从已提供的示例重建 HTML、图文素材包和长图
+python scripts/build_article.py examples/rice-ratooning/farmers.json --out jobs/demo-ratooning --theme hgy --long-image
+
+# 从双读者示例重建农民版
 python scripts/build_article.py examples/rice-heat-memory/farmers.json --out jobs/demo-farmers --theme hgy --long-image
 
 # 换成非hgy主题；请选择新的输出目录
@@ -179,7 +206,7 @@ python scripts/audit_html.py jobs/demo-farmers/秀米导入.html
 npm run test:long-image
 ```
 
-当前发布准备阶段：Python 的 **13 项行为测试通过**，四份示例已实际导出长图。浏览器测试在开发环境被系统进程权限拦截，尚未在该环境通过完整运行；不要将它视为已完成的平台验证。
+仓库现有三篇论文、五份读者稿，均附全文长图。再生稻示例使用浏览器按 430 像素宽度、3 倍清晰度导出，按导语和四节正文分段。使用默认离线后端重建时，换行和分段位置可能不同。
 
 更多规则：[证据与图表](references/evidence-figures.md) · [读者与主题](references/audience-themes.md) · [hgy 样式](references/hgy-style.md) · [视觉提示词](references/visual-prompts.md) · [参考记录](references/sources.md)。
 

@@ -1,0 +1,36 @@
+{
+  "backend": "browser",
+  "width": 1290,
+  "height": 16974,
+  "images": 5,
+  "full_image": "article-long.png",
+  "segments": [
+    {
+      "file": "article-part-01.png",
+      "top": 0,
+      "bottom": 2271
+    },
+    {
+      "file": "article-part-02.png",
+      "top": 2271,
+      "bottom": 5649
+    },
+    {
+      "file": "article-part-03.png",
+      "top": 5649,
+      "bottom": 8949
+    },
+    {
+      "file": "article-part-04.png",
+      "top": 8949,
+      "bottom": 12345
+    },
+    {
+      "file": "article-part-05.png",
+      "top": 12345,
+      "bottom": 16974
+    }
+  ],
+  "viewport_width": 430,
+  "scale": 3
+}
