@@ -76,7 +76,7 @@ def render(d, sources):
         out.append(lead)
     else:
         out.append(box('padding:18px 16px 8px;background:#F5F8E9;border-radius:10px;margin:20px 0;',
-                       p(d.get('series', '硬核科普'), 'color:#527F38;font-size:14px;font-weight:700;margin-bottom:10px;') + lead))
+                       p(d.get('series', '田间观察'), 'color:#527F38;font-size:14px;font-weight:700;margin-bottom:10px;') + lead))
     if layout.get('show_takeaways', False):
         out.append(box('border-left:3px solid ' + GREEN + ';padding:8px 16px;margin:20px 0;', ''.join(p(s) for s in d['takeaways'])))
         md.extend(['', '## 导读'] + ['- ' + s for s in d['takeaways']])
