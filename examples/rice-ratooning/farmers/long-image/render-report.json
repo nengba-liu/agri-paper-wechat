@@ -1,34 +1,39 @@
 {
   "backend": "browser",
   "width": 1290,
-  "height": 16974,
+  "height": 20109,
   "images": 5,
   "full_image": "article-long.png",
   "segments": [
     {
       "file": "article-part-01.png",
       "top": 0,
-      "bottom": 2271
+      "bottom": 2427
     },
     {
       "file": "article-part-02.png",
-      "top": 2271,
-      "bottom": 5649
+      "top": 2427,
+      "bottom": 6219
     },
     {
       "file": "article-part-03.png",
-      "top": 5649,
-      "bottom": 8949
+      "top": 6219,
+      "bottom": 10266
     },
     {
       "file": "article-part-04.png",
-      "top": 8949,
-      "bottom": 12345
+      "top": 10266,
+      "bottom": 13749
     },
     {
       "file": "article-part-05.png",
-      "top": 12345,
-      "bottom": 16974
+      "top": 13749,
+      "bottom": 16680
+    },
+    {
+      "file": "article-part-06.png",
+      "top": 16680,
+      "bottom": 20109
     }
   ],
   "viewport_width": 430,

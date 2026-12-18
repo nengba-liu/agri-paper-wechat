@@ -35,7 +35,7 @@ def heading(title, n=None, research=False):
                    '<span style="display:inline-block;background:#DDF2EB;padding:9px 13px 4px;">' + leaf(title) + '</span>'
                    '<span style="display:inline-block;margin-left:12px;font-size:16px;letter-spacing:1px;color:' + MINT + ';">' + leaf('//////') + '</span></p>')
     number = '<span style="display:inline-block;vertical-align:middle;min-width:32px;height:32px;line-height:32px;text-align:center;border:3px solid ' + GREEN + ';border-radius:50%;margin-right:10px;font-size:16px;">' + leaf(f'{n:02d}') + '</span>'
-    return box('margin:34px 0 20px;', '<p style="margin:0;color:' + GREEN + ';font-size:18px;font-weight:700;line-height:1.8;">' + number + rich(title) + '</p>')
+    return box('margin:34px 0 20px;', '<p style="margin:0;color:' + GREEN + ';font-size:18px;font-weight:700;line-height:1.8;">' + number + ' ' + rich(title) + '</p>')
 
 def render(d, sources):
     research = d['audience'] == 'researchers'
@@ -49,18 +49,21 @@ def render(d, sources):
         used.append(ident)
         alt = a.get('alt') or a['caption']
         image = '<img src="' + html.escape(sources[ident], quote=True) + '" alt="' + html.escape(alt, quote=True) + '" style="display:block;width:100%;height:auto;max-width:100%;"/>'
-        md.extend(['', f'![{alt}](images/{ident}{Path(a["path"]).suffix.lower()})', a['caption']])
+        md.extend(['', f'![{alt}](images/{ident}{Path(a["path"]).suffix.lower()})', ''])
+        if not cover and a.get('caption_title'):
+            md.extend(['**'+a['caption_title']+'**',''])
+        md.append(a['caption'])
         if not cover:
-            captions.append(a['caption'])
+            captions.append((a['caption_title']+'\n' if a.get('caption_title') else '')+a['caption'])
             if a.get('caption_title'):
                 image += p(a['caption_title'], 'font-size:14px;color:#656565;text-align:center;margin:10px 0 4px;')
-            image += p(a['caption'], 'font-size:13px;line-height:1.75;color:#777777;text-align:justify;margin:9px 0 0;')
+            image += p(a['caption'], 'font-size:13px;line-height:1.75;color:#62726B;text-align:justify;margin:9px 0 0;')
         return box('margin:22px 0;', image)
 
     if layout.get('show_title', True):
         out.append(p(d['title'], 'font-size:25px;line-height:1.5;font-weight:700;color:#264A3E;margin-bottom:15px;'))
     if d.get('deck'):
-        out.append(p(d['deck'], 'font-size:13px;color:#777777;margin-bottom:24px;'))
+        out.append(p(d['deck'], 'font-size:13px;color:#62726B;margin-bottom:24px;'))
     if layout.get('show_cover', False):
         out.append(figure(d['cover'], True))
     if d.get('paper_preview'):
@@ -71,7 +74,7 @@ def render(d, sources):
             out.append(p('**' + item['label'] + '：**' + item['value'], 'margin-bottom:3px;'))
             md.extend(['', item['label'] + '：' + item['value']])
     lead = ''.join(p(s, indent=True) for s in d['lead'])
-    md.extend([''] + d['lead'])
+    md.extend(['','\n\n'.join(d['lead'])])
     if research:
         out.append(lead)
     else:
@@ -109,7 +112,7 @@ def render(d, sources):
             content = box('border:4px double #353535;padding:17px 14px 4px;', content)
         out.append(content)
     if d.get('closing'):
-        out.append(box('margin:30px 0;padding:20px 16px 8px;background:#F5F8E9;', p(d['closing'], indent=True)))
+        out.append(box('margin:30px 0;padding:20px 16px 8px;background:#F5F8E9;', p(d['closing'], 'text-wrap:balance;text-align:center;' if len(d['closing'])<=30 else '', indent=len(d['closing'])>30)))
         md.extend(['', d['closing']])
     if research:
         highlights = p('文章亮点', 'font-size:22px;color:#338AC7;text-align:center;font-weight:700;')
@@ -122,17 +125,17 @@ def render(d, sources):
         label = rich(r['text'])
         if r.get('url'):
             label = '<a href="' + html.escape(r['url'], quote=True) + '" style="color:#467C6A;text-decoration:underline;">' + label + '</a>'
-        ref += '<p style="font-size:12px;line-height:1.8;overflow-wrap:anywhere;margin:12px 0;">' + label + '</p>'
+        ref += '<p style="font-size:13px;line-height:1.8;overflow-wrap:anywhere;text-align:left;margin:12px 0;">' + label + '</p>'
         md.append(r['text'] + ' ' + r.get('url', ''))
     out.append(box('margin-top:28px;padding-top:16px;border-top:1px solid #DCE5DF;', ref))
     out.append(p('——  END  ——', 'text-align:center;color:#417348;font-weight:700;letter-spacing:2px;margin:28px 0;'))
     if d.get('brand_footer'):
         out.append(figure(d['brand_footer'], True))
     if d.get('disclosure'):
-        out.append(p(d['disclosure'], 'font-size:12px;color:#888888;'))
+        out.append(p(d['disclosure'], 'font-size:12px;color:#67756E;'))
         md.extend(['', d['disclosure']])
     for credit in d.get('credits', []):
-        out.append(p(credit['role'] + ' | ' + credit['name'], 'font-size:12px;color:#888888;text-align:center;margin:5px 0;'))
+        out.append(p(credit['role'] + ' | ' + credit['name'], 'font-size:12px;color:#67756E;text-align:center;margin:5px 0;'))
         md.extend(['', credit['role'] + ' | ' + credit['name']])
     body = box('max-width:640px;margin:0 auto;padding:24px 20px;background:#FFFFFF;font-family:system-ui,-apple-system,BlinkMacSystemFont,Microsoft YaHei,sans-serif;font-size:16px;letter-spacing:0.5px;color:#3E3E3E;text-align:justify;word-wrap:break-word;box-sizing:border-box;', ''.join(out))
     return body, '\n'.join(md), '\n\n'.join(captions), used

@@ -6,11 +6,14 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { chromium } = require('playwright');
 
+const { PNG } = require('pngjs');
+
 function options(argv) {
   const o = { width: 430, scale: 2, segmentHeight: 2400, maxPixels: 120000000 };
   const keys = {'--input':'input','--out':'out','--width':'width','--scale':'scale','--segment-height':'segmentHeight','--browser':'browser','--max-pixels':'maxPixels'};
   for (let i=0;i<argv.length;i++) {
     if (argv[i]==='--help') {o.help=true;continue;}
+    if(argv[i]==='--by-section'){o.bySection=true;continue;}
     const k=keys[argv[i]];if(!k || !argv[i+1])throw Error('Unknown or incomplete argument: '+argv[i]);
     o[k]=['width','scale','segmentHeight','maxPixels'].includes(k)?Number(argv[++i]):argv[++i];
   }
@@ -36,16 +39,15 @@ async function render(o) {
     const context=await browser.newContext({viewport:{width:o.width,height:900},deviceScaleFactor:o.scale,javaScriptEnabled:false,serviceWorkers:'block'});
     await context.route('**/*',route=>route.abort());
     const page=await context.newPage();
-    await page.setContent(html,{waitUntil:'load',timeout:30000});
-    await page.addStyleTag({content:'html,body{margin:0!important;padding:0!important;background:white!important;}body>nav{display:none!important;}*{animation:none!important;transition:none!important;}'});
-    const metrics=await page.evaluate(async()=>{
-      await document.fonts.ready;
+    // Inject styles before navigation. addStyleTag can hang when page scripts are disabled.
+    await page.setContent(html+'<style>html,body{margin:0!important;padding:0!important;background:white!important;}body>nav{display:none!important;}*{animation:none!important;transition:none!important;}</style>',{waitUntil:'load',timeout:30000});
+    const metrics=await page.evaluate(()=>{
       const images=Array.from(document.images);
-      await Promise.all(images.map(im=>im.decode().catch(()=>{})));
       const broken=images.map((im,i)=>({index:i,ok:im.complete&&im.naturalWidth>0})).filter(x=>!x.ok);
       const root=document.querySelector('#article')||document.body;
       const r=root.getBoundingClientRect();
-      return {width:innerWidth,height:Math.ceil(Math.max(document.documentElement.scrollHeight,document.body.scrollHeight)),scrollWidth:document.documentElement.scrollWidth,images:images.length,broken,article:{x:r.x,y:r.y,width:r.width,height:r.height},textLength:root.innerText.length};
+      const starts=[...root.querySelectorAll(':scope > section > section')].filter(s=>s.firstElementChild?.style.fontSize==='18px').map(s=>Math.round(s.getBoundingClientRect().top)-17);
+      return {starts,width:innerWidth,height:Math.ceil(Math.max(document.documentElement.scrollHeight,document.body.scrollHeight)),scrollWidth:document.documentElement.scrollWidth,images:images.length,broken,article:{x:r.x,y:r.y,width:r.width,height:r.height},textLength:root.innerText.length};
     });
     if(metrics.broken.length)throw Error('Broken or non-embedded images at indexes: '+metrics.broken.map(x=>x.index).join(','));
     if(metrics.scrollWidth>o.width+1)throw Error('Horizontal overflow: '+metrics.scrollWidth+' > '+o.width);
@@ -53,15 +55,29 @@ async function render(o) {
     if(metrics.height>300000)throw Error('Article exceeds 300000 CSS pixels; split the article first');
     await fs.mkdir(out,{recursive:true});
     const report={input:path.basename(input),viewportWidth:o.width,scale:o.scale,pixelWidth:Math.round(o.width*o.scale),pixelHeight:Math.round(metrics.height*o.scale),images:metrics.images,missingImages:0,horizontalOverflow:false,textLength:metrics.textLength,fullImage:null,segments:[],platformVerified:false};
-    if(report.pixelWidth*report.pixelHeight<=o.maxPixels && report.pixelHeight<=60000){
-      await page.screenshot({path:path.join(out,'article-long.png'),fullPage:true,animations:'disabled'});report.fullImage='article-long.png';
-    }else{report.fullImageOmitted='Exceeds the full-image memory/height limit; all numbered segments are provided.';}
-    for(let y=0,i=1;y<metrics.height;y+=o.segmentHeight,i++){
+    // Chrome can wrap tall screenshots back to the top. Render bounded tiles first.
+    const cuts=(o.bySection ? metrics.starts : []).filter(y=>y>0 && y<metrics.height);
+    const limit=Math.min(o.segmentHeight,Math.floor(12000/o.scale));
+    let top=0;
+    for(let y=0,i=1;y<metrics.height;i++){
       const name='segment-'+String(i).padStart(2,'0')+'.png';
-      const height=Math.min(o.segmentHeight,metrics.height-y);
-      await page.screenshot({path:path.join(out,name),clip:{x:0,y,width:o.width,height},animations:'disabled'});
-      report.segments.push({file:name,cssTop:y,cssHeight:height});
+      const height=Math.min(limit,(cuts.find(c=>c>y)??metrics.height)-y);
+      const raw=await page.screenshot({path:path.join(out,name),fullPage:true,clip:{x:0,y,width:o.width,height},animations:'disabled'});
+      const w=raw.readUInt32BE(16), h=raw.readUInt32BE(20);
+      if(Math.abs(h-o.scale*height)>1 || Math.abs(w-o.scale*o.width)>1)throw Error('Truncated segment: '+name);
+      report.segments.push({file:name,cssTop:y,cssHeight:height,top,bottom:top+h});
+      report.pixelWidth=w;top+=h;y+=height;
     }
+    report.pixelHeight=top;
+    if(report.pixelWidth*top<=o.maxPixels && top<=60000){
+      const full=new PNG({width:report.pixelWidth,height:top});
+      for(const seg of report.segments){
+        const tile=PNG.sync.read(await fs.readFile(path.join(out,seg.file)));
+        PNG.bitblt(tile,full,0,0,tile.width,tile.height,0,seg.top);
+      }
+      await fs.writeFile(path.join(out,'article-long.png'),PNG.sync.write(full,{colorType:2}));
+      report.fullImage='article-long.png';
+    }else{report.fullImageOmitted='Exceeds the full-image memory/height limit; all numbered segments are provided.';}
     await fs.writeFile(path.join(out,'render-report.json'),JSON.stringify(report,null,2),'utf8');
     return report;
   } finally {await browser.close();}
@@ -69,7 +85,7 @@ async function render(o) {
 if(require.main===module){
   (async()=>{
     const o=options(process.argv.slice(2));
-    if(o.help){console.log('node scripts/render_long_image.cjs --input preview.html --out new-dir [--width 430] [--scale 2] [--segment-height 2400] [--browser msedge]');return;}
+    if(o.help){console.log('node scripts/render_long_image.cjs --input preview.html --out new-dir [--width 430] [--scale 2] [--segment-height 2400] [--by-section] [--browser msedge]');return;}
     console.log(JSON.stringify(await render(o),null,2));
   })().catch(e=>{console.error(e.message);process.exitCode=1;});
 }

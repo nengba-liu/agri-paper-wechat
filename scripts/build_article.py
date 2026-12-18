@@ -1,5 +1,6 @@
-"""Build portable preview, inline import HTML and asset package from reviewed content."""
-import argparse, base64, html, json, mimetypes, re, shutil, zipfile
+"""Build a working preview and the mandatory scientific review record."""
+import argparse, base64, html, json, mimetypes, re, shutil
+from review_article import prepare, FORM, SUMMARY, REPORT
 from pathlib import Path
 from urllib.parse import urlparse
 from audit_html import audit
@@ -61,6 +62,9 @@ def validate(d,root,mapping):
     for r in d['references']:
         if r.get('url') and not r['url'].startswith('https://'):raise ValueError('Reference URL must use HTTPS')
     for a in d.get('attachments',[]):safe_file(root,a)
+    reserved={n.casefold() for n in (FORM,SUMMARY,REPORT)}
+    if any(Path(n).name.casefold() in reserved for n in d.get('attachments',[])):
+        raise ValueError('Review records must be created for this build')
     return assets
 
 
@@ -153,7 +157,7 @@ def build(article,out,theme=None,mapping=None,long_image=False,long_backend='pym
         shutil.copy2(safe_file(root,attachment),target)
     report.update(theme=selected,audience=d['audience'],missing_remote_images=sorted(set(used)-set(mapping)),
                   import_status='candidate_embedded' if set(used)-set(mapping) else 'https_mapped_unverified',
-                  visual_review='not_run',scientific_review='agent_required')
+                  visual_review='not_run',scientific_review='待审核',delivery='内部校样',review_record=FORM)
     files={'秀米导入.html':imported,'预览_单文件.html':PREVIEW.replace('__TITLE__',html.escape(d['title'])).replace('__BODY__',body),
            '正文.md':md,'中文图注.txt':captions,'article.json':json.dumps(canonical,ensure_ascii=False,indent=2),
            'asset-map.json':json.dumps(assetmap,ensure_ascii=False,indent=2),'检查报告.json':json.dumps(report,ensure_ascii=False,indent=2),
@@ -170,9 +174,7 @@ def build(article,out,theme=None,mapping=None,long_image=False,long_backend='pym
             report['long_image']=json.loads((out/'long-image'/'render-report.json').read_text(encoding='utf-8'))
         else:raise ValueError('Unknown long-image backend')
         (out/'检查报告.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
-    with zipfile.ZipFile(z,'w',zipfile.ZIP_DEFLATED) as f:
-        for p in out.rglob('*'):
-            if p.is_file():f.write(p,p.relative_to(out.parent))
+    prepare(out)
     return report
 
 

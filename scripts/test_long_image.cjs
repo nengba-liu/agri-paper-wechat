@@ -13,3 +13,16 @@ test('Chinese text and embedded images render into full PNG and continuous segme
 test('missing image fails instead of exporting a blank placeholder',async t=>{const o=await fixture(t,'<p>测试</p><img src="data:image/png;base64,broken">');await assert.rejects(()=>render(o),/Broken/);});
 test('overflow fails',async t=>{const o=await fixture(t,'<p style="width:1500px">过宽内容</p>');await assert.rejects(()=>render(o),/overflow/);});
 test('oversized full image falls back to complete segments',async t=>{const o=await fixture(t,'<p>长文</p><div style="height:3000px"></div>');o.maxPixels=1000000;const r=await render(o);assert.equal(r.fullImage,null);assert.ok(r.segments.length>9);});
+test('tall PNG preserves the final section after row 16384',async t=>{
+  const {PNG}=require('pngjs');
+  const o=await fixture(t,'<div>开篇</div><div style="height:16900px"></div><div style="background:#117744;height:100px">结尾</div>');
+  o.segmentHeight=3000;
+  const r=await render(o);
+  const full=PNG.sync.read(await fs.readFile(path.join(o.out,r.fullImage)));
+  const offset=((full.height-20)*full.width+300)*4;
+  assert.deepEqual([...full.data.subarray(offset,offset+3)],[17,119,68]);
+  for(const seg of r.segments){
+    const piece=PNG.sync.read(await fs.readFile(path.join(o.out,seg.file)));
+    assert.ok(piece.data.equals(full.data.subarray(seg.top*full.width*4,seg.bottom*full.width*4)));
+  }
+});

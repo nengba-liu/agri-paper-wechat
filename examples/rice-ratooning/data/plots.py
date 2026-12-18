@@ -24,26 +24,33 @@ def t(x,y,v,s=24,c=dark,b=False,h='left'):
  a.text(x,y,v,ha=h,va='center',color=c,fontproperties=prop)
 def bar(x,y,w,h,c): a.add_patch(Rectangle((x,y-h/2),w,h,fc=c,lw=0))
 def save(k): f.savefig(OUT/(k+'.png'),dpi=150);plt.close(f)
-start(688)
-t(46,63,'再生稻与当地常规种法的产量比较',29,dark,True)
-t(46,126,'以各组对照的全年产量为 100',21,muted)
-for i,(name,key) in enumerate([('一季稻','annual_single'),('双季稻','annual_double')]):
- y=227+i*260; change=values[key]
- for j,(lab,val,col) in enumerate([(name,100,'#B2CCC3'),('再生稻',100+change,green)]):
-  yy=y+j*85;t(45,yy,lab,24,dark,j==1);bar(188,yy,4.35*val,48,col);t(207+4.35*val,yy,f'{val:g}',25,dark,True)
- a.plot([623,623],[y-43,y+126],color=muted,ls=(0,(3,3)),lw=1.25)
- t(188,y+151,'全年平均'+('多收 ' if change>0 else '少收约 ')+f'{abs(change):g}%',22,green if change>0 else '#985C17',True)
-bar(499-450,435,902,2,'#DCE7DE');save('yield')
+start(780)
+t(46,60,'再生稻全年产量的相对差异',29,dark,True)
+t(46,123,'同组对照为基准，向左为减产，向右为增产',20,muted)
+for i,(name,key) in enumerate([('一季稻','single'),('双季稻','double')]):
+ y=202+i*270
+ t(46,y,'和'+name+'比',24,dark,True)
+ vals=[values['annual_'+key],100*(values['survey_'+key+'_r']/values['survey_'+key]-1)]
+ a.plot([417,417],[y+39,y+200],color=dark,lw=1.15)
+ for j,v in enumerate(vals):
+  yy=y+80+82*j
+  color=green if j==0 else '#587F99'
+  t(46,yy,['田间试验','农户调查'][j],22,dark)
+  bar(min(417,417+v*7.35),yy,abs(v)*7.35,44,color)
+  t(956,yy,('+' if v>0 else '−')+str(round(abs(v)))+'%',25,color,True,'right')
+bar(46,436,904,2,'#DCE7DF')
+t(46,731,'两组均按全年稻谷产量比较，差幅取整。',20,muted)
+save('yield')
 start(550)
-t(46,63,'与双季稻相比，再生稻的投入降幅',29,dark,True)
-t(46,126,'按每亩全年的实际用量计算',21,muted)
-for i,(name,key) in enumerate([('用工','labor'),('肥料','fertilizer'),('用水','water')]):
- y=222+i*108;v=values[key]; t(46,y,name,25,dark,True);bar(183,y,v*15,49,green if not i else '#4C9C83');t(208+v*15,y,f'{v:g}%',26,green,True)
-for x in range(0,41,10):t(183+x*15,510,f'{x}%',19,muted,False,'center')
+t(46,63,'再生稻组比双季稻组少用多少？',29,dark,True)
+t(46,126,'农户调查 · 全年每亩平均用量的差幅',21,muted)
+for i,(name,key) in enumerate([('用工','labor'),('肥料折纯量','fertilizer'),('灌溉用水','water')]):
+ y=222+i*108;v=values[key]; t(46,y,name,22,dark,True);bar(259,y,v*13,49,green if not i else '#4C9C83');t(278+v*13,y,f'{v:g}%',26,green,True)
+for x in range(0,41,10):t(259+x*13,510,f'{x}%',19,muted,False,'center')
 save('inputs')
 start(592)
 t(46,63,'从移栽到收获',29,dark,True)
-t(46,125,'南方试验田的三种稻作安排',21,muted)
+t(46,125,'论文方法部分列举的三种农时安排',21,muted)
 x=lambda m:186+(m-4)*96
 for m in range(4,12):
  t(x(m+.5),204,str(m)+'月',22,muted,False,'center')
@@ -65,5 +72,5 @@ for i,yld in enumerate((160,240,320)):
  else:a.scatter([548],[y],s=135,color=dark,zorder=3)
  t(x(net)+(21 if net>=0 else -21),y,('多' if net>0 else '少')+f'{abs(net):g} 元' if net else '持平',22,green if net>0 else '#935713' if net<0 else dark,True,'left' if net>=0 else 'right')
 a.plot([548,548],[187,498],c=dark,lw=1.3)
-t(35,558,'左侧为亩产，横条为全年每亩净收益差额。',19,muted)
+t(35,558,'左侧为再生季亩产，横条为全年每亩净收益差额。',19,muted)
 save('balance')

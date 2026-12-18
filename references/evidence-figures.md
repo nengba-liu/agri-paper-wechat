@@ -1,6 +1,6 @@
 # 证据及图表
 
-先看全文方法与图注，不能凭摘要或自动PDF文字顺序重建图。`extract_pdf.py`抽出的image是嵌入对象，不保证对应整张Figure；利用页面预览与bbox定位，再裁出包含所有面板/坐标/图例的整图。扫描页和矢量图可以从页面高分辨率渲染，避免低清截图放大。保留原图。
+每篇先执行[原文和补充材料核查](scientific-review.md)。先看全文方法与图注，不能凭摘要或自动PDF文字顺序重建图。`extract_pdf.py`抽出的image是嵌入对象，不保证对应整张Figure；利用页面预览与bbox定位，再裁出包含所有面板/坐标/图例的整图。扫描页和矢量图可以从页面高分辨率渲染，避免低清截图放大。保留原图。
 
 evidence.csv每条：claim_id, source_page, source_item, comparator, outcome, unit, population, year, estimate, uncertainty, n, statistical_test, recomputed, status, caveat。不明字段写未报告，不能填0。逐条核对标题、正文、卡片、图注、概况图中的数字。
 

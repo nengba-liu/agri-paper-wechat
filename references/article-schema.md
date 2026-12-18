@@ -45,7 +45,7 @@ python scripts/build_article.py job/researchers/article.json --out job/发布/�
 python scripts/audit_html.py job/发布/农民版/秀米导入.html
 ```
 
-每个输出目录必须为空或不存在，防止覆盖。需要更新请换版本目录。脚本生成同名ZIP在目录旁。若增加人工QA记录，应重新打包，并确认ZIP包含最新记录。
+每个输出目录必须为空或不存在，防止覆盖。需要更新请换版本目录。构建器只生成内部校样和待填的科学审核记录。按[科学性审核](scientific-review.md)完成复核后，运行 `python scripts/review_article.py 校样目录` 生成审核报告和同名 ZIP。
 
 ## hgy校准版可选字段
 

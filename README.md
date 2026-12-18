@@ -45,9 +45,9 @@
 
 ### 再生稻，稻桩上的第二次收获
 
-[阅读农民版修订稿](examples/rice-ratooning/farmers/article.md) · [单文件 HTML](examples/rice-ratooning/farmers/preview.html) · [每亩收支测算器](examples/rice-ratooning/calculator.html) · [数据与出处](examples/rice-ratooning/evidence.csv)
+[阅读科学审核版](examples/rice-ratooning/farmers/article.md) · [单文件 HTML](examples/rice-ratooning/farmers/preview.html) · [每亩收支测算器](examples/rice-ratooning/calculator.html) · [数据与出处](examples/rice-ratooning/evidence.csv) · [科学性审核记录](examples/rice-ratooning/farmers/scientific-review.md)
 
-从稻桩上的一枚腋芽讲起，沿着农事历看第二茬怎样长成，再比较一季稻、双季稻和再生稻的全年收成与投入。文末用一亩田的假设算例说明，头季收入的变化怎样影响第二茬的保本产量。
+从稻桩上的一枚腋芽讲起，沿着农事历看第二茬怎样长成，再比较一季稻、双季稻和再生稻的全年收成与投入。一亩田的算例演示头季收入怎样影响与原种法净收益持平所需的产量。最后一节《一枚腋芽，另一季收获》沿着新生的稻秆回到开头的稻桩。
 
 **同一篇文章，两种插画风格**　上排是公众号封面，下排是再生过程示意图。点击小图可查看高清原图。
 
@@ -57,11 +57,11 @@
 | [![简约科学版，头季成熟、稻桩发芽和再生季成熟](examples/rice-ratooning/previews/overview_minimal.jpg)](examples/rice-ratooning/images/overview_minimal.png) | [![原插画版，头季成熟、稻桩发芽和再生季成熟](examples/rice-ratooning/previews/overview_illustrated.jpg)](examples/rice-ratooning/images/overview_illustrated.png) |
 | [查看简约科学版全文长图](examples/rice-ratooning/farmers/long-image/article-long.png) | [查看原插画版全文长图](examples/rice-ratooning/farmers/long-image/article-illustrated.png) |
 
-**长图预览**　从左到右依次为导语、农时、产量、用工和收支。两版正文和数据相同，仅替换图 1 的插画。封面单独交付。
+**长图预览**　上排为导语、农时、产量，下排为用工、收支和结语。两版正文和数据相同，仅替换图 1 的插画。封面单独交付。
 
-[![再生稻农民版长图，按导语和四节正文分栏预览](examples/rice-ratooning/previews/article-sections.jpg)](examples/rice-ratooning/farmers/long-image/article-long.png)
+[![再生稻农民版长图，按导语和五节正文分栏预览](examples/rice-ratooning/previews/article-sections.jpg)](examples/rice-ratooning/farmers/long-image/article-long.png)
 
-按段阅读　[稻桩上的腋芽](examples/rice-ratooning/farmers/long-image/article-part-01.png) · [留给第二茬的时间](examples/rice-ratooning/farmers/long-image/article-part-02.png) · [全年产量](examples/rice-ratooning/farmers/long-image/article-part-03.png) · [双抢用工](examples/rice-ratooning/farmers/long-image/article-part-04.png) · [一亩田的收支](examples/rice-ratooning/farmers/long-image/article-part-05.png)
+按段阅读　[稻桩上的腋芽](examples/rice-ratooning/farmers/long-image/article-part-01.png) · [留给第二茬的时间](examples/rice-ratooning/farmers/long-image/article-part-02.png) · [全年产量](examples/rice-ratooning/farmers/long-image/article-part-03.png) · [双抢用工](examples/rice-ratooning/farmers/long-image/article-part-04.png) · [一亩田的收支](examples/rice-ratooning/farmers/long-image/article-part-05.png) · [一枚腋芽，另一季收获](examples/rice-ratooning/farmers/long-image/article-part-06.png)
 
 本篇依据 [Yu 等发表于 PNAS 的研究](https://doi.org/10.1073/pnas.2630328123)撰写。封面与概况图由 AI 辅助绘制。[绘图数据与代码](examples/rice-ratooning/data)和[两版插画提示词](examples/rice-ratooning/illustration-variants.json)随示例提供。HTML 和测算器下载后可在浏览器中离线打开。
 
@@ -119,18 +119,28 @@ python -m pip install -r requirements.txt
 
 默认使用 Python，不反复询问绘图软件；输出另建目录，不覆盖上一期。默认不操作秀米账户，不上传或发布文章。
 
+## 默认先审核，再交付
+
+每次生成或修订推文，Agent 都会主动核查原文、补充表和相关数据，复算关键指标，核对图注、算例、HTML 与长图。两种读者版分别检查。查不到必要补充材料就保留待核状态，已确认论文没有补充材料时记录查证依据。
+
+例如，再生稻与双季稻的全年产量差异，在田间试验中约为 −2%，按农户调查均值计算约为 −12%。[审核示例](examples/rice-ratooning/farmers/scientific-review.md)列出了两组证据和各自的分母。
+
+**脚本用法有变。** `build_article.py` 只生成校样和待填的审核记录。Agent 按[审核流程](references/scientific-review.md)核对资料并填写记录后，`review_article.py` 才会打包。证据表不完整、记录待核、存在未解决问题或成稿发生变化时，打包会停止。文件检查不能代替阅读论文和判断证据。历史示例可重建预览，重新交付时也要按新规范核查。
+
 ## 工作流程
 
 ```mermaid
 flowchart LR
-    A[论文 PDF] --> B[全文 / 方法 / 图表核对]
+    A[论文 PDF] --> B[原文 / 补充材料 / 更正]
     B --> C[证据表与数据复算]
     C --> D[农民版 / 科研版]
     C --> E[中文图表 / 概况图 / 封面]
     D --> F[主题排版与 HTML]
     E --> F
-    F --> G[科学审查与视觉检查]
-    G --> H[长图 / 分段图 / ZIP]
+    F --> G[长图与分段校样]
+    G --> H{科学与视觉审核}
+    H -->|发现问题| C
+    H -->|通过| I[审核记录与 ZIP]
 ```
 
 **数字先核对，再放进标题。** 例如，两年增产幅度明显不同，要检查是否为同年同处理基准、是否由四舍五入导致小差异，并保留年际差异；不能为让叙述整齐而把两年混成一个承诺。
@@ -142,8 +152,11 @@ flowchart LR
 脚本用于装配已经核实的文章数据。输入结构见 [article.json 规范](references/article-schema.md)。
 
 ```bash
-# 从已提供的示例重建 HTML、图文素材包和长图
+# 从已提供的示例重建 HTML、图文校样和长图
 python scripts/build_article.py examples/rice-ratooning/farmers.json --out jobs/demo-ratooning --theme hgy --long-image
+
+# 逐项核查并填写本次科学审核记录后生成 ZIP
+python scripts/review_article.py jobs/demo-ratooning
 
 # 从双读者示例重建农民版
 python scripts/build_article.py examples/rice-heat-memory/farmers.json --out jobs/demo-farmers --theme hgy --long-image
@@ -155,7 +168,7 @@ python scripts/build_article.py examples/rice-heat-memory/researchers.json --out
 python scripts/render_long_image.py --input jobs/demo-farmers/预览_单文件.html --out jobs/demo-long --width 430 --scale 2 --segment-height 2400
 ```
 
-默认长图宽 **860 像素**（430 逻辑宽度 × 2）。同时输出整篇与分段；超过整篇的像素/高度预算时，只输出覆盖全文的分段，报告会记录整篇缺省。分段为连续切片，可能在段落或图中间切开，适合接续阅读，不是重新排版的分页卡片。
+默认长图宽 **860 像素**（430 逻辑宽度 × 2）。浏览器后端用 pngjs 将各段按顺序拼接，防止超长页面尾部回卷。通常同时输出整篇与分段，超过整篇的像素/高度预算时，只输出覆盖全文的分段，报告会记录整篇缺省。分段为连续切片，可能在段落或图中间切开，适合接续阅读，不是重新排版的分页卡片。
 
 默认使用 **PyMuPDF 离线重排**，不需要浏览器；它支持的 CSS 与浏览器不同，圆角、边框和部分间距可能变化。若要按照浏览器 HTML 渲染，安装可选依赖：
 
@@ -183,6 +196,8 @@ python scripts/build_article.py examples/rice-heat-memory/farmers.json --out job
 │   └── render-report.json
 ├── evidence.csv
 ├── data/
+├── 科学审核记录.json     # 本次证据定位、核查结论及版本指纹
+├── 科学性审核.md         # 通过后生成
 ├── 检查报告.json
 └── 导入说明.txt
 农民版.zip
@@ -206,7 +221,7 @@ python scripts/audit_html.py jobs/demo-farmers/秀米导入.html
 npm run test:long-image
 ```
 
-仓库现有三篇论文、五份读者稿，均附全文长图。再生稻示例使用浏览器按 430 像素宽度、3 倍清晰度导出，按导语和四节正文分段。使用默认离线后端重建时，换行和分段位置可能不同。
+仓库现有三篇论文、五份读者稿，均附全文长图。再生稻示例使用浏览器按 430 像素宽度、3 倍清晰度导出，按导语和五节正文分段。使用默认离线后端重建时，换行和分段位置可能不同。
 
 更多规则：[证据与图表](references/evidence-figures.md) · [读者与主题](references/audience-themes.md) · [hgy 样式](references/hgy-style.md) · [视觉提示词](references/visual-prompts.md) · [参考记录](references/sources.md)。
 
